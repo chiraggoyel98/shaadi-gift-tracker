@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shaadi Gift Tracker</title>
+<meta name="theme-color" content="#b5451b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="sync.bundle.js" defer></script>
+<style>
+:root{--bg:#faf6ef;--card:#fff;--ink:#2a2118;--mut:#7a6d5f;--line:#e8dfd1;--acc:#b5451b;--acc2:#fbe9df;--ok:#2f7d4f;--okbg:#e3f3ea;--warn:#a8650a;--warnbg:#fdf0d8;--bad:#b3261e;--badbg:#fbe4e2}
+@media(prefers-color-scheme:dark){:root{--bg:#171310;--card:#221c17;--ink:#f1e9de;--mut:#a89a8a;--line:#3a3028;--acc:#f0875a;--acc2:#3a241a;--ok:#6fd09a;--okbg:#17301f;--warn:#f0b255;--warnbg:#38290f;--bad:#ff8b82;--badbg:#3d1a17}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:18px;margin:0}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+main{padding:12px 14px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat{display:flex;justify-content:space-between;font-size:14px;padding:2px 0}
+.stat b{font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ok)}
+.warn{background:var(--badbg);color:var(--bad);border-radius:8px;padding:6px 8px;font-size:13px;margin-top:6px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th:not(:first-child),td:not(:first-child){text-align:right}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:12px 4px;font-size:13px;color:var(--mut)}
+nav button.on{color:var(--acc);font-weight:700}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{padding:5px 9px;font-size:14px}
+.btn.bad{color:var(--bad)}
+input[type=text],input[type=search],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+.pills{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:4px 11px;font-size:14px;white-space:nowrap;cursor:pointer}
+.pill.on{background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.fam{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.fam .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.fam .nm{font-weight:650}
+.fam .tg{font-size:12px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tg2{font-size:13px;padding:2px 8px;border-radius:8px;background:var(--warnbg);color:var(--warn)}
+.tg2.ok{background:var(--okbg);color:var(--ok)}
+.tg2.zero{background:var(--line);color:var(--mut)}
+.step{display:inline-flex;align-items:center;gap:8px}
+.step button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer}
+.step b{min-width:22px;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px}
+.sheet h3{margin:0 0 10px}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+.irow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.irow small{display:block;color:var(--mut);font-size:11px}
+.empty{text-align:center;color:var(--mut);padding:24px 8px}
+.fab{position:fixed;right:16px;bottom:84px;z-index:7;width:54px;height:54px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:28px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>Shaadi Gift Tracker</h1><span class="chip" id="sync">Starting…</span></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="ov"></div><div id="toast" style="position:fixed;left:12px;right:12px;bottom:84px;z-index:30;display:none;padding:10px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px"></div>
+<script>
+const VER='pwa-1 2026-12-21';
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem('gt_log')||'[]')}catch(e){}
+function log(k,m){try{const t=new Date().toLocaleString('en-GB',{hour12:false});LOG.push(t+' ['+k+'] '+String(m).slice(0,300));if(LOG.length>400)LOG=LOG.slice(-300);localStorage.setItem('gt_log',JSON.stringify(LOG))}catch(e){}}
+window.addEventListener('error',e=>log('ERROR',(e.message||'')+' @'+(e.lineno||'')+':'+(e.colno||'')));
+window.addEventListener('unhandledrejection',e=>log('REJECT',(e.reason&&e.reason.message)||e.reason));
+const $=s=>document.querySelector(s);
+function h(tag,a,...kids){const e=document.createElement(tag);for(const k in a||{}){const v=a[k];if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of kids.flat(Infinity))if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const num=v=>{v=parseInt(v,10);return isNaN(v)||v<0?0:v};
+
+/* ---------- state ---------- */
+const DEF={items:[{id:'gift',label:'Gift'},{id:'bhaji',label:'Bhaji'},{id:'bagga',label:'Bagga'}],fields:[{id:'phone',label:'Phone'},{id:'received',label:'Gift received from them'}],tags:['Meethapur','Relative','Molarband','Sarai'],stock:{}};
+let cfg=JSON.parse(JSON.stringify(DEF)),fams={};
+let sy=null,mode='local',remoteSeen=false,view='home',F={q:'',tag:'',st:'all'};
+try{const c=localStorage.getItem('gt_cfg'),f=localStorage.getItem('gt_fams');if(c)cfg=Object.assign(cfg,JSON.parse(c));if(f)fams=JSON.parse(f)}catch(e){}
+function keep(){try{localStorage.setItem('gt_cfg',JSON.stringify(cfg));localStorage.setItem('gt_fams',JSON.stringify(fams))}catch(e){}}
+let tt;function toast(m){log('toast',m);const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
+function safe(fn,ok){return()=>{try{fn();if(ok)toast(ok)}catch(e){toast('Error: '+((e&&e.message)||e))}}}
+function wr(fn){const bad=e=>{log('SAVEFAIL',(e&&e.message)||e);setSync('Save failed: '+String((e&&e.message)||e).slice(0,60),0)};try{const r=fn();if(r&&r.catch)r.catch(bad)}catch(e){bad(e)}}
+function saveCfg(){cfg.rev=(cfg.rev||0)+1;log('save','config rev '+cfg.rev+' items='+cfg.items.length+' tags='+cfg.tags.length+' fields='+cfg.fields.length+' mode='+mode);keep();if(sy)wr(()=>sy.setConfig(cfg))}
+function saveFam(f){log('save','family '+(f.name||'?')+' mode='+mode);f.t=Date.now();fams[f.id]=f;keep();if(sy)wr(()=>sy.setFamily(f))}
+function delFam(id){log('delete','family '+id);delete fams[id];keep();if(sy)wr(()=>sy.delFamily(id))}
+function setSync(t,ok){log('sync',t);const c=$('#sync');c.textContent=t;c.className='chip'+(ok?' ok':'')}
+const newFam=()=>({id:uid(),tag:F.tag||cfg.tags[0]||'',name:'',note:'',q:{},x:{}});
+const qv=(f,i)=>Object.assign({r:0,g:0},(f.q||{})[i]);
+const pend=f=>cfg.items.some(i=>{const q=qv(f,i.id);return q.r>q.g});
+const list=()=>Object.values(fams).sort((a,b)=>(a.tag||'').localeCompare(b.tag||'')||(a.name||'').localeCompare(b.name||''));
+function totals(){const t={};cfg.items.forEach(i=>t[i.id]={r:0,g:0,p:0});list().forEach(f=>cfg.items.forEach(i=>{const q=qv(f,i.id),x=t[i.id];x.r+=q.r;x.g+=q.g;x.p+=Math.max(0,q.r-q.g)}));return t}
+
+/* ---------- sync ---------- */
+const famCode=()=>{try{return localStorage.getItem('gt_code')||''}catch(e){return ''}};
+async function startSync(){
+  const code=famCode();
+  if(!code){setSync('Local only · no family code',0);return}
+  if(!window.GTSync){setSync('Sync not loaded',0);return}
+  if(sy){try{sy.close()}catch(e){}sy=null;mode='local'}
+  setSync('Connecting…',0);
+  try{
+    sy=await GTSync.connect(code,{
+      status:(t,ok)=>setSync(t,ok),
+      families:(L,cache)=>{
+        if(cache&&!L.length)return;
+        const first=!remoteSeen;remoteSeen=true;const m={};L.forEach(x=>{m[x.id]=x.data});
+        if(first&&!L.length&&Object.keys(fams).length){needUp=true;setSync('Shared (empty) · not uploaded',0);refresh();return}
+        needUp=false;fams=m;keep();setSync(cache?'Shared · offline copy':'Shared · live',!cache);refresh()},
+      config:(c,cache)=>{if(!c)return;if((c.rev||0)>=(cfg.rev||0)){cfg=Object.assign({items:[],fields:[],tags:[],stock:{}},c);keep();refresh()}}});
+    mode='shared';
+  }catch(e){sy=null;mode='local';log('ERROR','connect: '+((e&&e.message)||e));setSync(navigator.onLine?'Sync failed: '+String((e&&e.code)||(e&&e.message)||e).slice(0,50):'Offline · will connect later',0)}
+}
+let late=false,needUp=false;
+function upload(){if(!sy)return;Object.values(fams).forEach(f=>wr(()=>sy.setFamily(f)));wr(()=>sy.setConfig(cfg));needUp=false;setSync('Shared · live',1);render();toast('Uploaded to the shared list')}
+function refresh(){if($('#ov').firstChild)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){late=true;return}render()}
+
+/* ---------- widgets ---------- */
+function stepper(val,on){const b=h('b',{},val);return h('span',{class:'step'},h('button',{type:'button',onclick:()=>{if(val>0){val--;b.textContent=val;on(val)}}},'−'),b,h('button',{type:'button',onclick:()=>{val++;b.textContent=val;on(val)}},'+'))}
+function closeOv(){$('#ov').replaceChildren();render()}
+function openSheet(...kids){const ov=$('#ov');ov.replaceChildren(h('div',{class:'ov',onclick:e=>{if(e.target.classList.contains('ov'))closeOv()}},h('div',{class:'sheet'},kids)))}
+function confirmBtn(label,fn){let armed=false;const b=h('button',{type:'button',class:'btn bad',onclick:()=>{if(!armed){armed=true;b.textContent='Sure? Tap again';return}fn()}},label);return b}
+
+/* ---------- views ---------- */
+function render(){
+  late=false;const app=$('#app');app.replaceChildren();
+  if(view==='home')home(app);else if(view==='fam')famView(app,false);else if(view==='deliver')famView(app,true);else setup(app);
+  const nav=$('#nav');nav.replaceChildren(...[['home','Home'],['fam','Families'],['deliver','Deliver'],['setup','Setup']].map(([k,l])=>h('button',{class:view===k?'on':'',onclick:()=>{view=k;render();scrollTo(0,0)}},l)));
+}
+function home(app){
+  const T=totals(),n=list().length;
+  if(needUp)app.append(h('div',{class:'note'},'The shared list is empty, but this phone has '+n+' families. ',h('button',{class:'btn sm pri',onclick:upload},'Upload to shared')));
+  app.append(h('div',{class:'card'},h('div',{class:'stat'},'Families',h('b',{},n)),h('div',{class:'stat'},'Families with something pending',h('b',{},list().filter(pend).length))));
+  if(!famCode())app.append(h('div',{class:'note'},'Data is only on this phone. Add a family code in Setup to share the list between phones.'));
+  if(!n)app.append(h('div',{class:'empty'},'No families yet. Add the first one in Families, import your Excel list in Setup, or load sample data in Setup.'));
+  const g=h('div',{class:'grid'});
+  cfg.items.forEach(i=>{const x=T[i.id],bought=num(cfg.stock[i.id]),left=bought-x.g,toBuy=Math.max(0,x.p-left),pc=x.r?Math.round(100*Math.min(x.g,x.r)/x.r):0;
+    g.append(h('div',{class:'card',style:'margin:0'},h('h2',{},i.label),
+      h('div',{class:'stat'},'Chahiye (required)',h('b',{},x.r)),h('div',{class:'stat'},'Diya (given)',h('b',{},x.g)),h('div',{class:'stat'},'Baaki (pending)',h('b',{},x.p)),
+      h('div',{class:'bar'},h('i',{style:'width:'+pc+'%'})),
+      h('div',{class:'stat'},'Stock bought',h('b',{},bought)),h('div',{class:'stat'},'Stock left',h('b',{},left)),
+      toBuy>0?h('div',{class:'warn'},'Still to buy: '+toBuy):(x.p>0?h('div',{class:'tg2 ok'},'Stock is enough'):null)))});
+  app.append(g);
+  const tags=[...new Set([...cfg.tags,...list().map(f=>f.tag||'')])];
+  const rows=tags.map(t=>{const fs=list().filter(f=>(f.tag||'')===t);if(!fs.length)return null;return h('tr',{},h('td',{},(t||'(no tag)')+' ('+fs.length+')'),cfg.items.map(i=>h('td',{},fs.reduce((s,f)=>{const q=qv(f,i.id);return s+Math.max(0,q.r-q.g)},0))))}).filter(Boolean);
+  if(rows.length)app.append(h('div',{class:'card',style:'margin-top:12px'},h('h2',{},'Pending by area'),h('table',{},h('tr',{},h('th',{},'Tag'),cfg.items.map(i=>h('th',{},i.label))),rows)));
+}
+function chips(f,onlyPending){return h('div',{class:'tags'},cfg.items.map(i=>{const q=qv(f,i.id);if(onlyPending&&q.r<=q.g)return null;return h('span',{class:'tg2'+(q.r===0?' zero':q.g>=q.r?' ok':'')},i.label+' '+q.g+'/'+q.r)}))}
+function famView(app,deliver){
+  const box=h('div',{id:'list'});
+  const q=h('input',{type:'search',placeholder:'Search name…',value:F.q,oninput:e=>{F.q=e.target.value;fill()}});
+  const tp=h('div',{class:'pills'});
+  const pills=()=>{tp.replaceChildren(...['',...cfg.tags].map(t=>h('button',{class:'pill'+(F.tag===t?' on':''),onclick:()=>{F.tag=t;pills();fill()}},t||'All areas')))};pills();
+  app.append(q,tp);
+  if(!deliver){const sp=h('div',{class:'pills'});const sp0=()=>{sp.replaceChildren(...[['all','All'],['pend','Pending'],['done','Done']].map(([k,l])=>h('button',{class:'pill'+(F.st===k?' on':''),onclick:()=>{F.st=k;sp0();fill()}},l)))};sp0();app.append(sp);app.append(h('button',{class:'fab',onclick:()=>editFam(newFam(),true)},'+'))}
+  app.append(box);
+  function fill(){
+    let L=list().filter(f=>(!F.tag||f.tag===F.tag)&&(!F.q||(f.name||'').toLowerCase().includes(F.q.toLowerCase())));
+    if(deliver)L=L.filter(pend);else if(F.st==='pend')L=L.filter(pend);else if(F.st==='done')L=L.filter(f=>!pend(f));
+    box.replaceChildren(...(L.length?L.map(f=>deliver?dRow(f,fill):fRow(f)):[h('div',{class:'empty'},deliver?'Nothing pending here. All delivered!':'No families match.')]));
+  }
+  fill();
+}
+function fRow(f){return h('div',{class:'fam',onclick:()=>editFam(JSON.parse(JSON.stringify(f)),false)},h('div',{class:'top'},h('div',{},h('div',{class:'nm'},f.name||'(no name)'),h('div',{class:'tg'},f.tag||'(no tag)')),pend(f)?h('span',{class:'tg2'},'Pending'):h('span',{class:'tg2 ok'},'Done')),chips(f,false))}
+function dRow(f,fill){
+  const btns=cfg.items.map(i=>{const q=qv(f,i.id);if(q.r<=q.g)return null;return h('button',{class:'btn sm',onclick:()=>{f.q=f.q||{};f.q[i.id]={r:q.r,g:q.g+1};saveFam(f);fill()}},i.label+' +1 ('+q.g+'/'+q.r+')')});
+  return h('div',{class:'fam'},h('div',{class:'top'},h('div',{},h('div',{class:'nm'},f.name||'(no name)'),h('div',{class:'tg'},f.tag||'(no tag)')),h('button',{class:'btn sm pri',onclick:()=>{cfg.items.forEach(i=>{const q=qv(f,i.id);f.q=f.q||{};f.q[i.id]={r:q.r,g:Math.max(q.g,q.r)}});saveFam(f);fill()}},'All diya')),h('div',{class:'tags'},btns))}
+function editFam(f,isNew){
+  const nm=h('input',{type:'text',value:f.name||'',placeholder:'Family name'});
+  const tg=h('select',{},[...new Set([...cfg.tags,f.tag||''])].map(t=>h('option',{value:t,selected:t===f.tag},t||'(no tag)')));
+  const newTag=h('input',{type:'text',placeholder:'or type a new area/tag'});
+  const ir=cfg.items.map(i=>{const q=qv(f,i.id);f.q=f.q||{};f.q[i.id]={r:q.r,g:q.g};return h('div',{class:'irow'},h('div',{},i.label),h('div',{},h('small',{},'Chahiye'),stepper(q.r,v=>f.q[i.id].r=v)),h('div',{},h('small',{},'Diya'),stepper(q.g,v=>f.q[i.id].g=v)))});
+  f.x=f.x||{};
+  const xf=cfg.fields.map(d=>h('div',{class:'fld'},h('label',{},d.label),h('input',{type:'text',value:f.x[d.id]||'',oninput:e=>f.x[d.id]=e.target.value})));
+  const note=h('textarea',{style:'min-height:60px;font-family:inherit;font-size:16px'},f.note||'');
+  openSheet(h('h3',{},isNew?'Add family':'Edit family'),
+    h('div',{class:'fld'},h('label',{},'Name'),nm),h('div',{class:'fld'},h('label',{},'Tag (area/group)'),tg,newTag),
+    ir,xf.length?h('div',{style:'margin-top:10px'},xf):null,h('div',{class:'fld',style:'margin-top:10px'},h('label',{},'Note'),note),
+    h('div',{class:'row',style:'justify-content:space-between;margin-top:12px'},
+      isNew?h('button',{class:'btn',onclick:closeOv},'Cancel'):confirmBtn('Delete',()=>{delFam(f.id);closeOv()}),
+      h('span',{class:'row'},isNew?null:h('button',{class:'btn',onclick:closeOv},'Cancel'),h('button',{class:'btn pri',onclick:()=>{
+        const nt=newTag.value.trim();f.name=nm.value.trim();f.tag=nt||tg.value;f.note=note.value;
+        if(!f.name){nm.focus();return}
+        if(f.tag&&!cfg.tags.includes(f.tag)){cfg.tags.push(f.tag);saveCfg()}
+        saveFam(f);closeOv()}},'Save'))));
+}
+function setup(app){
+  const L=(t,...k)=>h('div',{class:'card'},h('h2',{},t),k);
+  const itemRows=cfg.items.map(i=>{const nm=h('input',{type:'text',value:i.label,onchange:e=>{i.label=e.target.value.trim()||i.label;saveCfg()}});
+    return h('div',{class:'irow',style:'grid-template-columns:1fr auto'},nm,h('div',{},h('small',{},'Stock bought'),stepper(num(cfg.stock[i.id]),v=>{cfg.stock[i.id]=v;saveCfg()})))});
+  const addItem=h('input',{type:'text',placeholder:'New item, e.g. Sweets box'});
+  app.append(L('Items and stock',h('p',{style:'margin:0 0 8px;font-size:13px;color:var(--mut)'},'Stock left = bought minus given. Update "bought" whenever you buy more.'),itemRows,
+    h('div',{class:'row',style:'margin-top:8px'},addItem,h('button',{class:'btn',onclick:safe(()=>{const l=addItem.value.trim();if(!l){toast('Type the item name first');return}cfg.items.push({id:uid(),label:l});saveCfg();render();toast('Added item: '+l)})},'Add'))));
+  const tagRows=cfg.tags.map(t=>h('span',{class:'pill'},t+' ',h('b',{onclick:()=>{if(list().some(f=>f.tag===t)){alert&&0;return}cfg.tags=cfg.tags.filter(x=>x!==t);saveCfg();render()},style:'cursor:pointer',title:'Remove (only if empty)'},'×')));
+  const addTag=h('input',{type:'text',placeholder:'New area/tag'});
+  app.append(L('Tags (areas)',h('div',{class:'tags'},tagRows),h('div',{class:'row',style:'margin-top:8px'},addTag,h('button',{class:'btn',onclick:safe(()=>{const t=addTag.value.trim();if(!t){toast('Type the tag name first');return}if(cfg.tags.includes(t)){toast('That tag already exists');return}cfg.tags.push(t);saveCfg();render();toast('Added tag: '+t)})},'Add'))));
+  const addF=h('input',{type:'text',placeholder:'New text field, e.g. Village, Relation'});
+  app.append(L('Extra text fields',h('div',{class:'tags'},cfg.fields.map(d=>h('span',{class:'pill'},d.label+' ',h('b',{style:'cursor:pointer',onclick:()=>{cfg.fields=cfg.fields.filter(x=>x!==d);saveCfg();render()}},'×')))),h('div',{class:'row',style:'margin-top:8px'},addF,h('button',{class:'btn',onclick:safe(()=>{const l=addF.value.trim();if(!l){toast('Type the field name first');return}cfg.fields.push({id:uid(),label:l});saveCfg();render();toast('Added field: '+l)})},'Add'))));
+  const ta=h('textarea',{placeholder:'Paste rows from Excel here.\nColumns: Tag, Name, then one column per item (Gift, Bhaji, Bagga).\nA row with only a tag in the first cell sets the area for the rows below.'});
+  const msg=h('div',{style:'font-size:13px;margin-top:6px'});
+  app.append(L('Import from Excel (paste)',ta,h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn pri',onclick:()=>{const n=importText(ta.value);msg.textContent=n?('Imported '+n+' families.'):'Nothing imported. Check the columns.';if(n){ta.value='';}}},'Import'),h('button',{class:'btn',onclick:()=>{ta.value=exportText();ta.select();try{navigator.clipboard.writeText(ta.value)}catch(e){};msg.textContent='Export is in the box (copied if allowed). Paste it into Excel.'}},'Export as text')),msg));
+  const m2=h('div',{style:'font-size:13px;margin-top:6px'});
+  const code=h('input',{type:'text',placeholder:'Secret family code (long phrase)',value:famCode(),autocomplete:'off',autocapitalize:'off'});
+  const tools=[h('button',{class:'btn pri',onclick:safe(()=>{const c=code.value.trim();if(c.length<10){toast('Use at least 10 characters so it is hard to guess');return}try{localStorage.setItem('gt_code',c)}catch(e){}remoteSeen=false;startSync().then(()=>render());toast('Connecting with the family code…')})},'Connect'),h('button',{class:'btn',onclick:()=>{sample();render()}},'Load sample data')];
+  if(famCode())tools.push(h('button',{class:'btn',onclick:()=>{try{localStorage.removeItem('gt_code')}catch(e){}if(sy){try{sy.close()}catch(e){}}sy=null;mode='local';remoteSeen=false;setSync('Local only · no family code',0);render();toast('Disconnected. Data stays on this phone.')}},'Disconnect'));
+  if(mode==='shared')tools.push(h('button',{class:'btn',onclick:upload},'Upload this phone to shared'));
+  app.append(L('Sync between phones',h('p',{style:'margin:0 0 8px;font-size:14px'},'Type the same secret family code on every phone that should share this list. Anyone who knows the code can read and change the list, so keep it private. '+(mode==='shared'?'Connected: changes appear live. The last saved change to a family wins.':'Not connected: data stays on this phone only.')),code,h('div',{class:'row',style:'flex-wrap:wrap;margin-top:8px'},tools),m2));
+  app.append(backupCard());
+  app.append(logCard());
+}
+function saveFile(name,text,type){const u=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));const a=h('a',{href:u,download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},800)}
+const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+function backupText(){return JSON.stringify({app:'shaadi-gift-tracker',v:1,saved:new Date().toISOString(),cfg,fams},null,1)}
+function restoreText(t){const o=JSON.parse(t);if(!o||!o.cfg||!Array.isArray(o.cfg.items)||!o.fams||typeof o.fams!=='object')throw new Error('This is not a backup from this app');
+  cfg=Object.assign({items:[],fields:[],tags:[],stock:{}},o.cfg);cfg.rev=Math.max(cfg.rev||0,1);saveCfg();let n=0;Object.values(o.fams).forEach(f=>{if(f&&f.id){saveFam(f);n++}});log('restore','families='+n);return n}
+function backupCard(){
+  const ta=h('textarea',{placeholder:'To restore, choose a backup file below or paste the backup text here.'});const msg=h('div',{style:'font-size:13px;margin-top:6px'});
+  const file=h('input',{type:'file',accept:'.json,.txt,application/json,text/plain',onchange:e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=String(r.result);msg.textContent='File loaded. Tap Restore.'};r.readAsText(f)}});
+  let armed=false;const rb=h('button',{class:'btn',onclick:()=>{if(!ta.value.trim()){msg.textContent='Nothing to restore yet.';return}if(!armed){armed=true;rb.textContent='Sure? Tap again';return}armed=false;rb.textContent='Restore';try{const n=restoreText(ta.value);ta.value='';msg.textContent='Restored '+n+' families.';toast('Restored '+n+' families');render()}catch(e){log('ERROR','restore: '+e.message);msg.textContent='Could not restore: '+e.message}}},'Restore');
+  return h('div',{class:'card'},h('h2',{},'Backup and restore'),h('p',{style:'margin:0 0 8px;font-size:13px;color:var(--mut)'},'Keeps everything: required, given, stock and fields. Save a backup file now and then.'),
+    h('div',{class:'row',style:'flex-wrap:wrap'},h('button',{class:'btn pri',onclick:()=>{saveFile('gift-tracker-backup-'+stamp()+'.json',backupText(),'application/json');toast('Backup file saved (check Downloads)')}},'Save backup file'),h('button',{class:'btn',onclick:()=>{const t=backupText();ta.value=t;ta.select();navigator.clipboard.writeText(t).then(()=>toast('Backup copied'),()=>toast('Backup shown in the box. Press and hold, then Copy.'))}},'Copy backup')),
+    h('div',{style:'margin:10px 0 6px'},file),ta,h('div',{class:'row',style:'margin-top:8px'},rb),msg)}
+function logHeader(){return ['Shaadi Gift Tracker log','version: '+VER,'time: '+new Date().toString(),'mode: '+mode+', remote seen: '+remoteSeen+', view: '+view,'families: '+Object.keys(fams).length+', items: '+cfg.items.map(i=>i.label).join('/')+', tags: '+cfg.tags.length+', fields: '+cfg.fields.length,'sync chip: '+$('#sync').textContent,'screen: '+innerWidth+'x'+innerHeight,'agent: '+navigator.userAgent,'---'].join('\n')}
+function logText(){return logHeader()+'\n'+LOG.join('\n')}
+function logCard(){
+  const ta=h('textarea',{readonly:true,style:'min-height:150px;font-size:11px'});ta.value=logText();
+  return h('div',{class:'card'},h('h2',{},'Troubleshooting log ('+VER+')'),
+    h('p',{style:'margin:0 0 8px;font-size:13px;color:var(--mut)'},'If something fails, tap Download log (or Copy log) and send it to Claude. It has no phone numbers, only actions and errors.'),ta,
+    h('div',{class:'row',style:'margin-top:8px;flex-wrap:wrap'},
+      h('button',{class:'btn pri',onclick:()=>{try{saveFile('gift-tracker-log-'+stamp()+'.txt',logText());toast('Log file saved (check Downloads)')}catch(e){ta.select();toast('Could not save a file. Use Copy log.')}}},'Download log'),
+      h('button',{class:'btn',onclick:()=>{const txt=logText();ta.value=txt;ta.select();navigator.clipboard.writeText(txt).then(()=>toast('Log copied. Paste it in the chat.'),()=>toast('Log selected. Press and hold, then Copy.'))}},'Copy log'),
+      h('button',{class:'btn',onclick:()=>{LOG=[];try{localStorage.removeItem('gt_log')}catch(e){}log('info','log cleared');render()}},'Clear')))}
+function importText(txt){
+  const rows=txt.split(/\r?\n/).map(r=>r.split(/\t|,/).map(c=>c.trim())).filter(r=>r.some(c=>c));if(!rows.length)return 0;
+  let map=cfg.items.map((_,k)=>k+2),start=0;const hd=rows[0].map(c=>c.toLowerCase());
+  if(hd.includes('name')){start=1;const ni=hd.indexOf('name'),ti=hd.indexOf('tag');map=cfg.items.map((it,k)=>{const j=hd.indexOf(it.label.toLowerCase());return j>=0?j:ni+1+k});rows.ni=ni;rows.ti=ti}
+  const ni=rows.ni??1,ti=rows.ti??0;let tag='',n=0;
+  for(let r=start;r<rows.length;r++){const c=rows[r];
+    if(c[ni]===undefined||!c[ni]){if(c[ti]){tag=c[ti];if(!cfg.tags.includes(tag))cfg.tags.push(tag)}continue}
+    if(c[ti])tag=c[ti];if(tag&&!cfg.tags.includes(tag))cfg.tags.push(tag);
+    const f={id:uid(),tag,name:c[ni],note:'',q:{},x:{}};cfg.items.forEach((it,k)=>f.q[it.id]={r:num(c[map[k]]),g:0});saveFam(f);n++}
+  saveCfg();render();return n;
+}
+function exportText(){return ['Tag','Name',...cfg.items.map(i=>i.label+' required'),...cfg.items.map(i=>i.label+' given')].join('\t')+'\n'+list().map(f=>[f.tag||'',f.name,...cfg.items.map(i=>qv(f,i.id).r),...cfg.items.map(i=>qv(f,i.id).g)].join('\t')).join('\n')}
+function sample(){const S=[['Meethapur','Sharma family',[2,1,1]],['Meethapur','Verma family',[1,2,2]],['Relative','Mama ji family',[3,2,2]],['Relative','Bua ji family',[2,1,1]],['Molarband','Singh family',[1,1,0]],['Sarai','Khan family',[0,1,1]]];
+  S.forEach(([t,n,v])=>{const f={id:uid(),tag:t,name:n,note:'',q:{},x:{}};cfg.items.forEach((i,k)=>f.q[i.id]={r:v[k]||0,g:0});saveFam(f)});cfg.items.forEach(i=>{if(cfg.stock[i.id]==null)cfg.stock[i.id]=6});saveCfg()}
+
+/* ---------- boot ---------- */
+log('info','page opened '+VER);render();
+addEventListener('load',startSync);
+addEventListener('online',()=>{if(famCode()&&mode!=='shared')startSync()});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>log('ERROR','service worker: '+((e&&e.message)||e))));
+</script>
+</body>
+</html>

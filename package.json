@@ -1,0 +1,11 @@
+{
+  "name": "shaadi-gift-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gift, bhaji and bagga tracker for a wedding. Installable web app with Firebase sync.",
+  "scripts": {
+    "build": "esbuild src/sync.js --bundle --minify --format=iife --outfile=sync.bundle.js"
+  },
+  "dependencies": { "firebase": "^11.0.0" },
+  "devDependencies": { "esbuild": "^0.24.0" }
+}

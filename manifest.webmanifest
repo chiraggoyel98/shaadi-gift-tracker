@@ -1,0 +1,15 @@
+{
+  "name": "Shaadi Gift Tracker",
+  "short_name": "Gift Tracker",
+  "description": "Track gifts, bhaji and bagga boxes for relatives at a wedding.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6ef",
+  "theme_color": "#b5451b",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
